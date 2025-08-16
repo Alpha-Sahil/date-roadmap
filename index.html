@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Date Tracker</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      width: 420px;
+      max-width: 95%;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    input[type="date"] {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 15px;
+      font-size: 16px;
+      outline: none;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #ff7eb3;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff4f94;
+      transform: scale(1.05);
+    }
+
+    #result {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    .days {
+      font-size: 26px;
+      font-weight: bold;
+      color: #ffd369;
+    }
+
+    .dateText {
+      font-size: 18px;
+      margin-top: 5px;
+      color: #a5f3fc;
+    }
+
+    #resetBtn {
+      margin-top: 15px;
+      background: #ffb347;
+    }
+
+    #resetBtn:hover {
+      background: #ff9800;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Form -->
+    <form id="dateForm">
+      <h2>📅 Enter Your Date</h2>
+      <input type="date" id="dateInput" required>
+      <button type="submit">Save</button>
+    </form>
+
+    <!-- Result -->
+    <div id="result"></div>
+    <button id="resetBtn" style="display:none;">Reset</button>
+  </div>
+
+  <script>
+    const form = document.getElementById("dateForm");
+    const input = document.getElementById("dateInput");
+    const result = document.getElementById("result");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const savedDate = localStorage.getItem("savedDate");
+
+    if (savedDate) {
+      form.style.display = "none";
+      resetBtn.style.display = "block";
+      showDays(savedDate);
+    }
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const dateValue = input.value;
+      if (dateValue) {
+        localStorage.setItem("savedDate", dateValue);
+        form.style.display = "none";
+        resetBtn.style.display = "block";
+        showDays(dateValue);
+      }
+    });
+
+    resetBtn.addEventListener("click", function() {
+      localStorage.removeItem("savedDate");
+      result.innerHTML = "";
+      resetBtn.style.display = "none";
+      form.style.display = "block";
+    });
+
+    function showDays(dateString) {
+      const enteredDate = new Date(dateString);
+      const today = new Date();
+      const diffTime = today - enteredDate;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+      const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+      const formattedDate = enteredDate.toLocaleDateString("en-US", options);
+
+      result.innerHTML = `
+        <div class="box">
+          <div class="days">⏳ ${diffDays}</div>
+          <div>Total Days</div>
+        </div>
+        <div class="box">
+          <div class="dateText">📌 ${formattedDate}</div>
+          <div>Entered Date</div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
