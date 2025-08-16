@@ -11,21 +11,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       background: linear-gradient(135deg, #6a11cb, #2575fc);
       color: #fff;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 30px;
-      border-radius: 15px;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(10px);
-      width: 420px;
-      max-width: 95%;
-      animation: fadeIn 1s ease-in-out;
     }
 
     h2 {
@@ -36,15 +26,15 @@
       padding: 10px;
       border-radius: 8px;
       border: none;
-      margin-top: 15px;
+      margin-top: 10px;
       font-size: 16px;
       outline: none;
-      width: 100%;
+      width: 250px;
       box-sizing: border-box;
     }
 
     button {
-      margin-top: 15px;
+      margin-top: 12px;
       padding: 10px 20px;
       font-size: 16px;
       border: none;
@@ -61,14 +51,16 @@
     }
 
     #result {
-      margin-top: 20px;
+      margin-top: 25px;
       display: flex;
       gap: 15px;
       justify-content: center;
+      flex-wrap: wrap;
     }
 
     .box {
       flex: 1;
+      min-width: 150px;
       background: rgba(255, 255, 255, 0.15);
       padding: 20px;
       border-radius: 12px;
@@ -102,27 +94,43 @@
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Responsive for mobile */
+    @media (max-width: 600px) {
+      #result {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      input[type="date"], button {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <!-- Form -->
-    <form id="dateForm">
-      <h2>📅 Enter Your Date</h2>
-      <input type="date" id="dateInput" required>
-      <button type="submit">Save</button>
-    </form>
+  
+  <!-- Form -->
+  <form id="dateForm">
+    <h2>📅 Enter Your Date</h2>
+    <input type="date" id="dateInput" required>
+    <br>
+    <button type="submit">Save</button>
+  </form>
 
-    <!-- Result -->
-    <div id="result"></div>
-    <button id="resetBtn" style="display:none;">Reset</button>
-  </div>
+  <!-- Result -->
+  <div id="result"></div>
+  <button id="resetBtn" style="display:none;">Reset</button>
 
   <script>
     const form = document.getElementById("dateForm");
     const input = document.getElementById("dateInput");
     const result = document.getElementById("result");
     const resetBtn = document.getElementById("resetBtn");
+
+    // Ask for notification permission when page loads
+    if ("Notification" in window) {
+      Notification.requestPermission();
+    }
 
     const savedDate = localStorage.getItem("savedDate");
 
@@ -140,6 +148,7 @@
         form.style.display = "none";
         resetBtn.style.display = "block";
         showDays(dateValue);
+        showNotification(dateValue); // 🔔 Send notification
       }
     });
 
@@ -169,6 +178,21 @@
           <div>Entered Date</div>
         </div>
       `;
+    }
+
+    // 🔔 Browser Notification Function
+    function showNotification(dateValue) {
+        if (Notification.permission === "granted") {
+            const enteredDate = new Date(dateValue);
+            const today = new Date();
+            const diffTime = today - enteredDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            new Notification("🔥 Streak Tracker", {
+                body: `You are on day ${diffDays}! 🎉\nDon’t break your streak, otherwise you have to wait ${diffDays} days to start it again!`,
+                icon: "https://cdn-icons-png.flaticon.com/512/1827/1827370.png"
+            });
+        }
     }
   </script>
 </body>
